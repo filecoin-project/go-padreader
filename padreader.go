@@ -52,11 +52,8 @@ func New(r io.Reader, readerTotalSize uint64) (io.Reader, abi.UnpaddedPieceSize)
 // NewInflator wraps a reader so that it will return enough bytes to exactly
 // fill the given PieceSize
 func NewInflator(r io.Reader, readerTotalSize uint64, targetSize abi.UnpaddedPieceSize) (io.Reader, error) {
-	if bits.OnesCount64(uint64(targetSize.Padded())) != 1 {
-		return nil, xerrors.Errorf("supplied targetSize %d does not correspond to a power-of-2 piece", targetSize)
-	}
-	if targetSize < 127 {
-		targetSize = 127
+	if err := targetSize.Validate(); err != nil {
+		return nil, xerrors.Errorf("invalid targetSize %d: %w", targetSize, err)
 	}
 
 	if readerTotalSize > uint64(targetSize) {
